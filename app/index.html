@@ -1361,6 +1361,56 @@ button.cl-r:hover{background:var(--fill)}
   body.printing .pg{padding:0}
 }
 .flexio-b{background:linear-gradient(100deg,rgba(102,102,255,.16),rgba(102,102,255,.05))!important;box-shadow:0 0 0 1px rgba(102,102,255,.4)!important}.flexio-ico{width:40px;height:40px;background:#fff;border-radius:10px;padding:5px;box-sizing:border-box;flex:none}.flexio-t{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}.flexio-t small{opacity:.7;font-size:13px}.flexio-btn{background:#6666ff!important;border-color:#6666ff!important;color:#fff!important}
+
+/* ================= Kivo 1.7 · acabado profesional ================= */
+/* 1) encabezado: una línea, buscar y Claude a la vista; lo demás en «⋯» */
+h1#hello{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(24px,3.2vw,32px)}
+header>div:first-child{min-width:0}
+.hmore{position:relative}
+.hmenu{position:absolute;top:calc(100% + 8px);right:0;z-index:40;min-width:230px;background:var(--card);border-radius:14px;box-shadow:0 0 0 .5px var(--line),0 18px 50px rgba(0,0,0,.18);padding:6px;display:none;flex-direction:column}
+.hmenu.on{display:flex;animation:pop .16s ease-out}
+.hmenu .iconb{width:100%!important;height:40px!important;border-radius:9px!important;background:none!important;box-shadow:none!important;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 10px;font-size:14.5px;font-weight:500;color:var(--text)}
+.hmenu .iconb:hover{background:var(--fill)!important}
+.hmenu .iconb svg{width:19px;height:19px;flex:none}
+.hmenu .iconb::after{content:attr(data-l)}
+body.has-side .hmenu #alarmBtn{display:flex!important}
+/* 7) progreso de hoy, en palabras */
+.ring{display:none}.streak{display:none}
+.prog{display:flex;flex-direction:column;gap:5px;min-width:118px;text-align:left}
+.prog b{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
+.prog b span{color:var(--muted);font-weight:500}
+.prog i{display:block;height:5px;border-radius:9px;background:var(--fill);overflow:hidden}
+.prog i span{display:block;height:100%;width:0;border-radius:9px;background:var(--ok);transition:width .5s cubic-bezier(.2,.9,.3,1)}
+.prog small{font-size:11.5px;color:var(--muted)}
+/* 2) laptop: barra de listas fija a la izquierda y contenido amplio */
+@media (min-width:1100px){
+  body.has-side .lside{top:0;left:0;bottom:0;width:272px;max-height:none;height:100vh;padding:30px 14px 20px;background:var(--card2,var(--card));box-shadow:.5px 0 0 var(--line)}
+  body.has-side .wrap{margin-left:272px;max-width:1040px;padding:36px clamp(28px,4vw,64px) 120px}
+}
+/* 3) resumen del día: una sola tarjeta arriba de la lista */
+#brief:empty{display:none}
+.brief{background:var(--card);border-radius:16px;box-shadow:0 0 0 .5px var(--line),0 6px 24px rgba(0,0,0,.05);padding:14px 16px;margin:0 0 16px;display:flex;flex-direction:column;gap:10px;animation:in .25s ease-out}
+.brief-h{display:flex;align-items:center;gap:8px}.brief-h b{flex:1;font-size:15px}
+.brief-h button{width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--muted);display:grid;place-items:center}
+.brief-i{display:flex;gap:12px;align-items:flex-start;border-top:.5px solid var(--line);padding-top:10px}
+.brief-i:first-of-type{border-top:0;padding-top:0}
+.brief-i div{flex:1;min-width:0}.brief-i strong{display:block;font-size:14px;font-weight:600}
+.brief-i p{margin:2px 0 0;font-size:13.5px;color:var(--muted);white-space:pre-line;line-height:1.45}
+.brief-i .btn{flex:none;font-size:13px;padding:6px 12px}
+@media (max-width:600px){.brief{padding:12px 14px;gap:8px}.brief-i p{display:none}.brief-i strong{font-size:13.5px}}
+/* 4) herramientas del equipo con íconos de un mismo estilo */
+.dapp .ti{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:var(--fill);color:var(--text);box-shadow:inset 0 0 0 .5px var(--line);transition:transform .15s,background .15s}
+.dapp .ti svg{width:25px;height:25px}
+.dapp:hover .ti{transform:translateY(-2px);background:color-mix(in srgb,var(--lc2,var(--text)) 12%,var(--fill))}
+/* 5) filas: íconos finos en lugar de emojis */
+.meta .mi{display:inline-flex;align-items:center;gap:4px}
+.meta .mi svg{width:13px;height:13px;flex:none;opacity:.75}
+/* 8) al marcar una tarea, la línea se dibuja; mientras carga, siluetas */
+.task.done .t{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 58%/100% 1.4px no-repeat;animation:tachar .35s ease-out}
+@keyframes tachar{from{background-size:0 1.4px}}
+.skel{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.skel div{height:58px;border-radius:12px;background:linear-gradient(90deg,var(--fill) 0%,var(--card) 50%,var(--fill) 100%) 0 0/200% 100%;animation:brillo 1.3s linear infinite}
+@keyframes brillo{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
@@ -1375,6 +1425,7 @@ button.cl-r:hover{background:var(--fill)}
     <div class="ringbox" title="Lo que llevas hecho hoy">
       <svg class="ring" viewBox="0 0 58 58"><circle class="bgc" cx="29" cy="29" r="24"/><circle class="fg" id="ringFg" cx="29" cy="29" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 29 29)"/><text x="29" y="33.5" text-anchor="middle" id="ringTxt">0/0</text></svg>
       <div class="streak" id="streak"></div>
+      <div class="prog"><b id="progTxt">0 de 0 <span>hechas hoy</span></b><i><span id="progBar"></span></i><small id="progRacha"></small></div>
     </div>
     <div class="hbtns"><button class="iconb" id="alarmBtn" title="Alarmas"></button><button class="iconb" id="aiBtn" title="Pídeselo a Claude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.9L19 9.7l-5.2 1.9L12 16.5l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button><button class="iconb" id="searchBtn" title="Buscar (Ctrl + K)"></button><button class="iconb" id="printBtn" title="Imprimir mi semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button><button class="iconb" id="statsBtn" title="Resumen de tu semana"></button><button class="iconb" id="chatBtn" title="Chat del equipo" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1.1-4.2A7.5 7.5 0 1 1 20 12.5z"/></svg><span class="cbadge" hidden></span></button><button class="iconb" id="gear" title="Ajustes"></button></div>
   </header>
@@ -1392,6 +1443,7 @@ button.cl-r:hover{background:var(--fill)}
   </div>
 
   <div id="rinvKivo"></div>
+  <div id="brief"></div>
   <div id="banner"></div>
   <div class="tabs" id="tabs">
     <button class="tab" data-v="hoy">Hoy<span class="n"></span></button>
@@ -2609,8 +2661,9 @@ function renderWeekCal(out,l){
   tk=l?tk.filter(x=>x.list===l.id):tk.filter(mineOrFree);if(S.mine)tk=tk.filter(mineOrFree);
   const timed=tk.filter(x=>x.time),allday=tk.filter(x=>!x.time);
   const mins=[...slots.map(o=>toMin(o.s.s)),...timed.map(x=>toMin(x.time))],maxs=[...slots.map(o=>Math.max(toMin(o.s.e),toMin(o.s.s)+30)),...timed.map(x=>toMin(x.time)+45)];
-  let mn=Math.min(8*60,...mins),mx=Math.max(20*60,...maxs);mn=Math.max(0,Math.floor(mn/60)*60);mx=Math.min(24*60,Math.ceil(mx/60)*60);
-  const PX=34,H=(mx-mn)/60*PX,nm=toMin(hmNow());
+  // solo las horas que tienen algo (antes iba siempre de 8 am a 8 pm)
+  let mn=mins.length?Math.min(...mins)-30:9*60,mx=maxs.length?Math.max(...maxs)+30:12*60;mn=Math.max(0,Math.floor(mn/60)*60);mx=Math.min(24*60,Math.ceil(mx/60)*60);if(mx-mn<3*60)mx=Math.min(24*60,mn+3*60);
+  const PX=30,H=(mx-mn)/60*PX,nm=toMin(hmNow());
   const wrap=h('div','tt-wrap wk-wrap');const g=h('div','tt');g.style.gridTemplateColumns='40px repeat(7,minmax(92px,1fr))';
   const dates=[...Array(7)].map((_,i)=>plus(i,ws));
   g.append(h('div','tt-hd'));dates.forEach(ds=>{const d=pd(ds);g.append(h('div','tt-hd'+(ds===t0?' tod':''),`${DAYS[d.getDay()]} <small>${d.getDate()}</small>`))});
@@ -2910,8 +2963,9 @@ function renderList(){
   const nb=h('button','fchip add','＋ Lista');nb.title='Crear una lista nueva (un negocio, proyecto…)';nb.onclick=()=>openListEditor();fl.append(nb);
   // anillo, racha, subtítulo
   const allToday=op.filter(x=>x.date&&x.date<=t).length,doneToday=S.tasks.filter(x=>x.status==='done'&&x.doneOn===t).length,tot=allToday+doneToday;
-  $('#ringTxt').textContent=doneToday+'/'+tot;$('#ringFg').style.strokeDashoffset=150.8*(1-(tot?doneToday/tot:0));
-  const sk=streak();$('#streak').textContent=sk>=2?sk+' días seguidos':'';
+  $('#ringTxt').textContent=doneToday+'/'+tot;
+  {const pt=$('#progTxt');if(pt){pt.innerHTML=tot?doneToday+' de '+tot+' <span>hechas hoy</span>':'<span>Nada para hoy</span>';$('#progBar').style.width=(tot?doneToday/tot*100:0)+'%'}}$('#ringFg').style.strokeDashoffset=150.8*(1-(tot?doneToday/tot:0));
+  const sk=streak();$('#streak').textContent=sk>=2?sk+' días seguidos':'';{const r=$('#progRacha');if(r)r.textContent=sk>=2?'Racha: '+sk+' días seguidos':''}
   const late=op.filter(x=>x.date&&x.date<t).length;
   $('#sub').textContent=cap(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))+' · '+(allToday?(allToday===1?'1 pendiente hoy':allToday+' pendientes hoy'):'nada pendiente hoy ✨')+(late?' ('+late+' atrasada'+(late>1?'s':'')+')':'');
   renderBanner();try{renderSide();renderDock()}catch(e){}
@@ -2919,6 +2973,7 @@ function renderList(){
   {const sl=listOf(S.filter);const ST=tplOf(sl);$('#tabs').style.display=ST?'none':'';if(ST){renderSpace(out,sl);return}}
   const section=(title,list,cls,dropDate)=>{if(!list.length)return;out.append(h('div','sec '+(cls||''),esc(title)+' · '+list.length));const l=h('div','list');setupDrop(l,dropDate);list.sort(sortT).forEach(x=>l.append(row(x)));out.append(l)};
   const empty=(ic,msg)=>out.append(h('div','empty',`<div class="big">${iconHTML(ic)}</div>${msg}`));
+  if((()=>{try{return !READY}catch(e){return false}})()&&!S.tasks.length){out.append(h('div','skel','<div></div><div></div><div></div><div></div>'));return}
   if(S.view==='hoy'){
     {const ts=todaySchedule();if(ts.length&&S.filter==='all'){const hm=hmNow();out.append(h('div','sec','Tu horario de hoy · '+ts.length));const r=h('div','todsched');ts.forEach(({l,s})=>{const b=h('button','tsi'+(s.s<=hm&&s.e>hm?' now':s.e<=hm?' past':''),`<b>${esc(fmtTime(s.s))} · ${esc(s.label)}</b><small>${esc(l.name)}${s.room?' · '+esc(s.room):''}</small>`);b.style.setProperty('--c',s.color||l.color);b.onclick=()=>{if(l.id==='__fixed'){openFixed();return}S.filter=l.id;save();renderAll()};r.append(b)});const fe=h('button','tsi tsi-ed','✎ Mi horario fijo');fe.onclick=openFixed;r.append(fe);out.append(r)}}
     section('Atrasadas',todayL.filter(x=>x.date<t),'late');section('Para hoy',todayL.filter(x=>x.date===t),'',t);
@@ -2945,6 +3000,8 @@ function renderList(){
     else{const f=h('div','donebar');const b=h('button','','🧹 Borrar historial de hechas');b.onclick=clearDone;f.append(b);out.append(f)}
   }
 }
+const MI={rep:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',sub:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>',nota:'<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>',clip:'<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.4 3.4 0 0 1 4.8 4.8l-8.4 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7.4"/>',per:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'};
+const mi=(k,t)=>h('span','mi',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${MI[k]}</svg>${t||''}`);
 function row(x){
   const t=today(),done=x.status==='done';const r=h('div','task'+(done?' done':''));
   const l=listOf(x.list);if(l)r.style.setProperty('--lc',l.color);
@@ -2958,12 +3015,12 @@ function row(x){
   const meta=h('div','meta');
   if(done&&x.doneAt)meta.append(h('span','','✅ '+(x.doneBy&&x.doneBy!==ME&&MEMBERS[x.doneBy]?esc(pname(x.doneBy))+' · ':'')+esc(fmtStamp(x.doneAt))+(x.mood?' '+x.mood:'')));
   else if(x.date||x.time){const cls=x.date<t?'late':x.date===t?'today':'';meta.append(h('span',cls,esc(fmtDate(x.date))+(x.time?' · '+esc(fmtTime(x.time)):'')))}
-  if(x.repeat)meta.append(h('span','','🔁 '+REPEATS[x.repeat]));
+  if(x.repeat)meta.append(mi('rep',esc(REPEATS[x.repeat])));
   if(l){const T=tplOf(l);meta.append(h('span','lchip',iconHTML(l.emoji)+' '+esc(l.name)+(T?' · '+esc(stageOf(x,T)):'')))}
-  if(x.subtasks.length)meta.append(h('span','','☑ '+x.subtasks.filter(s=>s.done).length+'/'+x.subtasks.length));
-  if(x.notes)meta.append(h('span','','📝'));
-  if(x.attach&&x.attach.length)meta.append(h('span','','📎 '+x.attach.length));
-  if(x.contact&&(x.contact.name||x.contact.phone)){meta.append(h('span','','👤 '+esc(x.contact.name||x.contact.phone)));
+  if(x.subtasks.length)meta.append(mi('sub',x.subtasks.filter(s=>s.done).length+'/'+x.subtasks.length));
+  if(x.notes)meta.append(mi('nota'));
+  if(x.attach&&x.attach.length)meta.append(mi('clip',x.attach.length+(x.attach.length===1?' archivo':' archivos')));
+  if(x.contact&&(x.contact.name||x.contact.phone)){meta.append(mi('per',esc(x.contact.name||x.contact.phone)));
     if(x.contact.phone&&!done){const w=h('a','qb','💬 WhatsApp');w.href=waLink(x);w.target='_blank';w.rel='noopener';w.title='Escribirle por WhatsApp';w.onclick=e=>e.stopPropagation();meta.append(w)}}
   if(x.status==='doing'&&!tplOf(l))meta.append(h('span','badge','En progreso'));
   if(!done&&x.progress>0)meta.append(h('span','pbar',`<i><b style="width:${x.progress}%"></b></i>${x.progress}%`));
@@ -3178,7 +3235,17 @@ function fireTask(x){
 }
 function fireSummary(title,body,goView){
   sfx('alert');sysNotify(title,body,()=>{S.view=goView;save();renderList()},'resumen-'+goView);
-  inAppAlert(title,body,[['Ver',()=>{S.view=goView;save();renderList();scrollTo({top:0,behavior:'smooth'})},true]],25000);
+  addBrief(title,body,['Ver',()=>{S.view=goView;save();renderList();scrollTo({top:0,behavior:'smooth'})}]);
+}
+// el saludo del día y el resumen de la semana van juntos en una sola tarjeta arriba de la lista (no tapan nada)
+let BRIEF=[];
+function addBrief(title,body,act){BRIEF=BRIEF.filter(b=>b.title!==title);BRIEF.push({title,body,act});renderBrief()}
+function renderBrief(){
+  const box=$('#brief');if(!box)return;box.innerHTML='';if(!BRIEF.length)return;
+  const c=h('div','brief');const hd=h('div','brief-h','<b>Tu resumen</b>');const x=h('button','','✕');x.title='Cerrar';x.onclick=()=>{BRIEF=[];renderBrief()};hd.append(x);c.append(hd);
+  BRIEF.forEach(b=>{const it=h('div','brief-i');const tx=h('div','',`<strong>${esc(noEmo(String(b.title).replace(/(\S)\s*\p{Extended_Pictographic}\uFE0F?\s+/gu,'$1. ')))}</strong>${b.body?`<p>${esc(noEmo(b.body))}</p>`:''}`);it.append(tx);
+    if(b.act){const bt=h('button','btn',esc(b.act[0]));bt.onclick=()=>{b.act[1]()};it.append(bt)}c.append(it)});
+  box.append(c);
 }
 const listTxt=a=>a.sort(sortT).slice(0,4).map(x=>'• '+x.text+(x.time?' ('+fmtTime(x.time)+')':'')).join('\n')+(a.length>4?'\n…y '+(a.length-4)+' más':'');
 function tick(){
@@ -3205,7 +3272,7 @@ function tick(){
     S.lastWeekly=wk;save();const n=S.tasks.filter(x=>x.status==='done'&&x.doneOn>=wk&&x.doneOn<=plus(6,wk)).length;
     const title='📊 Tu resumen de la semana',body=n?'Completaste '+n+' tarea'+(n>1?'s':'')+'. ¡Mira cómo te fue!':'Mira cómo te fue esta semana.';
     sfx('alert');sysNotify(title,body,()=>{statsOff=off;openStats()},'semana');
-    inAppAlert(title,body,[['Ver resumen',()=>{statsOff=off;openStats()},true]],60000);
+    addBrief(title,body,['Ver resumen',()=>{statsOff=off;openStats()}]);
   }
 }
 window.addEventListener('focus',()=>{unseen=0;document.title='Kivo'});
@@ -4233,8 +4300,8 @@ function renderT13Box(){
   if(isShared(t.id)){const cb=h('button','arq-chat',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1.1-4.2A7.5 7.5 0 1 1 20 12.5z"/></svg>Chat<span class="cbadge" data-chat-badge="${t.id}" hidden></span>`);cb.onclick=()=>openChat(t.id);ah.append(cb)}
   d.append(ah);
   const row=h('div','arq-row');d.append(row);
-  const b=h('button','dapp',`<img src="icons/tinta13.svg" alt=""><span>Cotizador<br>TINTA13</span>`);b.title='Cotizador TINTA13 Studio · identidad de marca';b.onclick=()=>openCot('tinta13');row.append(b);
-  const cl=h('button','dapp',`<img src="icons/clientes.svg" alt=""><span>Clientes<br>TINTA13</span>`);cl.title='CRM de TINTA13 Studio: embudo de ventas, fichas e historial de los clientes';cl.onclick=()=>openCRM('tinta13');row.append(cl);
+  const b=h('button','dapp',`${tile('cot')}<span>Cotizador<br>TINTA13</span>`);b.title='Cotizador TINTA13 Studio · identidad de marca';b.onclick=()=>openCot('tinta13');row.append(b);
+  const cl=h('button','dapp',`${tile('cli')}<span>Clientes<br>TINTA13</span>`);cl.title='CRM de TINTA13 Studio: embudo de ventas, fichas e historial de los clientes';cl.onclick=()=>openCRM('tinta13');row.append(cl);
 }
 function renderArqBox(){
   let d=$('#arqbox');const t=arqTeam();
@@ -4247,13 +4314,19 @@ function renderArqBox(){
   if(isShared(t.id)){const cb=h('button','arq-chat',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1.1-4.2A7.5 7.5 0 1 1 20 12.5z"/></svg>Chat<span class="cbadge" data-chat-badge="${t.id}" hidden></span>`);cb.onclick=()=>openChat(t.id);ah.append(cb)}
   d.append(ah);
   const row=h('div','arq-row');d.append(row);
-  const b=h('button','dapp',`<img src="icons/cotizador.svg" alt=""><span>Cotizador<br>Arquizo</span>`);b.title='Cotizador Arquizo · equipo de '+t.name;b.onclick=()=>openCot('arquizo');row.append(b);
-  const cl=h('button','dapp',`<img src="icons/clientes.svg" alt=""><span>Clientes</span>`);cl.title='CRM: embudo de ventas, fichas, historial y números de los clientes';cl.onclick=()=>openCRM('arquizo');row.append(cl);
-  const c=h('button','dapp',`<img src="icons/carta.svg" alt=""><span>Carta de<br>presentación</span>`);c.title='Carta de presentación · equipo de '+t.name;c.onclick=openCarta;row.append(c);
+  const b=h('button','dapp',`${tile('cot')}<span>Cotizador<br>Arquizo</span>`);b.title='Cotizador Arquizo · equipo de '+t.name;b.onclick=()=>openCot('arquizo');row.append(b);
+  const cl=h('button','dapp',`${tile('cli')}<span>Clientes</span>`);cl.title='CRM: embudo de ventas, fichas, historial y números de los clientes';cl.onclick=()=>openCRM('arquizo');row.append(cl);
+  const c=h('button','dapp',`${tile('carta')}<span>Carta de<br>presentación</span>`);c.title='Carta de presentación · equipo de '+t.name;c.onclick=openCarta;row.append(c);
   if(AR.team!==t.id){AR.team=t.id;AR.list=[];arLoad();arWatch()}
   AR.list.forEach(a=>{const b2=h('button','dapp dfile',arIcon(a)+`<span>${esc(arBase(a.nombre))}</span>`);b2.title=a.nombre+' · subido por '+(a.autor||'')+' — tócalo para abrirlo';b2.onclick=()=>arOpen(a,false);row.append(b2)});
-  const f=h('button','dapp',`<img src="icons/archivos.svg" alt=""><span>Agregar<br>archivos</span>`);f.title='Subir portafolio, brochure o PDFs para todo el equipo de '+t.name;f.onclick=()=>{openArchivos();ARV.inp.click()};row.append(f);
+  const f=h('button','dapp',`${tile('arch')}<span>Agregar<br>archivos</span>`);f.title='Subir portafolio, brochure o PDFs para todo el equipo de '+t.name;f.onclick=()=>{openArchivos();ARV.inp.click()};row.append(f);
 }
+const TI={
+  cot:'<path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14.5h.01M12 14.5h.01M15 14.5h.01M9 18h.01M12 18h3"/>',
+  cli:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M21 20a6 6 0 0 0-4-5.7"/>',
+  carta:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14.5 10h4M14.5 13.5h3"/>',
+  arch:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/>'};
+const tile=k=>`<span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TI[k]}</svg></span>`;
 let COTVS={},COTV=null,COTCH=null,COTWATCH=false;
 function openCot(b){
   if(b&&BIZ[b])CURBIZ=b;const B=curBiz();
@@ -5704,6 +5777,12 @@ $('#statsBtn').onclick=()=>{statsOff=0;openStats()};
 $('#mic').onclick=toggleMic;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;save();renderList()});
 $('#chatBtn').onclick=()=>{CHV&&CHV.classList.contains('on')?closeChat():openChat()};
+// encabezado limpio: buscar, Claude y chat a la vista; alarmas, imprimir, resumen y ajustes en «⋯»
+(()=>{const hb=document.querySelector('header .hbtns');if(!hb||$('#moreBtn'))return;
+  const wrap=h('div','hmore'),mb=h('button','iconb','<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>');mb.id='moreBtn';mb.title='Más opciones';
+  const m=h('div','hmenu');[['alarmBtn','Alarmas'],['statsBtn','Resumen de tu semana'],['printBtn','Imprimir mi semana'],['gear','Ajustes']].forEach(([id,l])=>{const b=$('#'+id);if(!b)return;b.dataset.l=l;b.removeAttribute('title');m.append(b);b.addEventListener('click',()=>m.classList.remove('on'))});
+  mb.onclick=e=>{e.stopPropagation();m.classList.toggle('on')};document.addEventListener('click',e=>{if(!wrap.contains(e.target))m.classList.remove('on')});
+  wrap.append(mb,m);hb.append(wrap)})();
 document.addEventListener('keydown',e=>{
   if(!ME)return;
   if(e.key==='Escape'&&MODALS.length){closeModal();return}
