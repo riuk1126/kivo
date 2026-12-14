@@ -216,7 +216,7 @@ select.field{cursor:pointer}
 .state{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--card2);color:var(--muted)}
 .state.ok{color:var(--ok)}
 /* alertas */
-#alerts{position:fixed;top:14px;left:14px;z-index:80;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 28px))}
+#alerts{position:fixed;top:14px;left:14px;z-index:45;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 28px))}
 .al{background:var(--card);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:14px 14px 12px;border-left:5px solid var(--accent);max-height:60vh;overflow:auto;animation:alin .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes alin{from{transform:translateX(-60px);opacity:0}}
 @media (max-width:900px){#alerts{left:50%;transform:translateX(-50%)}}
@@ -2920,10 +2920,11 @@ function renderList(){
   const empty=(ic,msg)=>out.append(h('div','empty',`<div class="big">${iconHTML(ic)}</div>${msg}`));
   if(S.view==='hoy'){
     {const ts=todaySchedule();if(ts.length&&S.filter==='all'){const hm=hmNow();out.append(h('div','sec','Tu horario de hoy · '+ts.length));const r=h('div','todsched');ts.forEach(({l,s})=>{const b=h('button','tsi'+(s.s<=hm&&s.e>hm?' now':s.e<=hm?' past':''),`<b>${esc(fmtTime(s.s))} · ${esc(s.label)}</b><small>${esc(l.name)}${s.room?' · '+esc(s.room):''}</small>`);b.style.setProperty('--c',s.color||l.color);b.onclick=()=>{if(l.id==='__fixed'){openFixed();return}S.filter=l.id;save();renderAll()};r.append(b)});const fe=h('button','tsi tsi-ed','✎ Mi horario fijo');fe.onclick=openFixed;r.append(fe);out.append(r)}}
-    try{renderWeekCal(out,S.filter==='all'?null:listOf(S.filter))}catch(e){console.warn('semana',e)}
     section('Atrasadas',todayL.filter(x=>x.date<t),'late');section('Para hoy',todayL.filter(x=>x.date===t),'',t);
     if(!todayL.length)empty(doneToday?'🎉':'☀️',doneToday?'¡Terminaste todo lo de hoy!':'Nada para hoy. Escribe arriba lo que tengas que hacer.');
     section('Sin fecha',fo.filter(x=>!x.date),'','');
+    // el calendario de la semana va después de las tareas: lo primero que ves al abrir es lo que tienes que hacer
+    try{renderWeekCal(out,S.filter==='all'?null:listOf(S.filter))}catch(e){console.warn('semana',e)}
     const dt=doneAll.filter(x=>x.doneOn===t);
     if(dt.length){const bar=h('div','donebar');const b=h('button','',(S.showDone?'▾ ':'▸ ')+'Hechas hoy ('+dt.length+')');b.onclick=()=>{S.showDone=!S.showDone;save();renderList()};bar.append(b);out.append(bar);
       if(S.showDone){const l=h('div','list');dt.sort((a,b)=>b.doneAt-a.doneAt).forEach(x=>l.append(row(x)));out.append(l)}}
@@ -3129,7 +3130,7 @@ function sysNotify(title,body,cb,tag){
   try{const n=new Notification(title,opt);n.onclick=()=>{if(window.kivo)kivo.show();window.focus();n.close();cb&&cb()}}catch(e){}
 }
 function inAppAlert(title,body,actions,ms){
-  const box=$('#alerts');while(box.children.length>=4)box.firstChild.remove();
+  const box=$('#alerts'),tope=matchMedia('(max-width:600px)').matches?1:3;while(box.children.length>=tope)box.firstChild.remove(); // en el celular, un aviso a la vez
   const a=h('div','al');const hd=h('div','al-h');hd.append(h('b','',esc(noEmo(title))));const x=h('button','x','✕');x.style.width=x.style.height='28px';x.onclick=()=>a.remove();hd.append(x);a.append(hd);
   if(body)a.append(h('p','',esc(noEmo(body))));
   if(actions&&actions.length){const ac=h('div','acts');actions.forEach(([l,fn,pri])=>{const b=h('button','btn'+(pri?' primary':''),esc(l));b.onclick=()=>{a.remove();fn()};ac.append(b)});a.append(ac)}
@@ -4223,7 +4224,7 @@ function renderDock(){
 function renderT13Box(){
   let d=$('#t13box');const t=bizTeam('tinta13');
   if(!t||!ME){if(d)d.remove();return}
-  if(!d){d=h('section','arqbox t13box');d.id='t13box';const a=$('#arqbox');if(a)a.after(d);else $('#out').before(d)}
+  if(!d){d=h('section','arqbox t13box');d.id='t13box';const a=$('#arqbox');if(a)a.after(d);else $('#out').after(d)}
   d.hidden=!(S.filter==='all'||S.filter===t.id);if(d.hidden)return;
   d.innerHTML='';
   const shr=(LMEM[t.id]||[]).filter(x=>x!==ME).map(pname).filter(Boolean);
@@ -4237,7 +4238,7 @@ function renderT13Box(){
 function renderArqBox(){
   let d=$('#arqbox');const t=arqTeam();
   if(!t||!ME){if(d)d.remove();return}
-  if(!d){d=h('section','arqbox');d.id='arqbox';$('#out').before(d)}
+  if(!d){d=h('section','arqbox');d.id='arqbox';$('#out').after(d)}
   d.hidden=!(S.filter==='all'||S.filter===t.id);if(d.hidden)return;
   d.innerHTML='';
   const shr=(LMEM[t.id]||[]).filter(x=>x!==ME).map(pname).filter(Boolean);

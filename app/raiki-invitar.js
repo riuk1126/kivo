@@ -1,4 +1,4 @@
-// RAIKI — invitaciones entre apps (Kivo, OXEN PRO y Flexio). Este mismo archivo va en las tres apps.
+// RAIKI — invitaciones entre apps (Kivo y ArkiPro). OXEN PRO y Flexio ya no se ofrecen: se retiran y todo pasa a ArkiPro.
 // Cada app avisa al servidor que se abrió en este equipo y, si la cuenta todavía no usa las otras apps
 // en una tableta o celular Android, muestra una tarjeta para descargarlas (o pedir una prueba).
 (function () {
@@ -6,10 +6,9 @@
   const WHATSAPP = '51927907173';
   const APPS = {
     kivo: { nombre: 'Kivo', txt: 'Tus pendientes y los de tu equipo, con alertas y horario.', icono: 'https://riuk1126.github.io/kivo/icons/icon-192.png', apk: 'https://github.com/riuk1126/kivo/releases/latest/download/Kivo.apk', color: '#1d1d1f' },
-    oxen: { nombre: 'OXEN PRO', txt: 'Bocetos y levantamientos a mano alzada con el lápiz.', icono: 'https://riuk1126.github.io/oxenpro/icono-192.png', apk: 'https://github.com/riuk1126/oxenpro/releases/latest/download/OXEN-PRO.apk', color: '#6a9f00' },
-    flexio: { nombre: 'Flexio', txt: 'Modelado 3D para arquitectos, con tu lápiz.', icono: 'https://riuk1126.github.io/oxenpro/flexio/icono-192.png', apk: 'https://github.com/riuk1126/oxenpro/releases/download/flexio-v1.0.0/Flexio.apk', color: '#6666ff' }
+    arkipro: { nombre: 'ArkiPro', txt: 'Boceto, modelo 3D, láminas y levantamiento de escaleras para arquitectos, en tu tableta.', icono: 'https://riuk1126.github.io/oxenpro/arkipro/icono-192.png?v=2', apk: 'https://github.com/riuk1126/oxenpro/releases/download/arkipro-v0.2.0/ArkiPro.apk', color: '#162EEA' }
   };
-  const ORDEN = ['flexio', 'oxen', 'kivo'];
+  const ORDEN = ['arkipro', 'kivo'];
   const DIAS_OCULTO = 10;
   const leer = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
