@@ -1411,9 +1411,76 @@ body.has-side .hmenu #alarmBtn{display:flex!important}
 .skel{display:flex;flex-direction:column;gap:2px;margin-top:8px}
 .skel div{height:58px;border-radius:12px;background:linear-gradient(90deg,var(--fill) 0%,var(--card) 50%,var(--fill) 100%) 0 0/200% 100%;animation:brillo 1.3s linear infinite}
 @keyframes brillo{to{background-position:-200% 0}}
+/* ===== Kivo 1.7.1: pantalla de inicio animada (logo + lo que hace Kivo) ===== */
+#splash{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transition:opacity .45s ease,visibility .45s;-webkit-user-select:none;user-select:none}
+#splash.bye{opacity:0;visibility:hidden;pointer-events:none}
+#splash .sp-stage{position:relative;width:300px;height:300px;display:grid;place-items:center}
+#splash .sp-logo{position:relative;z-index:2;width:104px;height:104px;animation:spLogo .7s cubic-bezier(.34,1.56,.64,1) both}
+#splash .sp-logo svg{width:100%;height:100%;display:block;overflow:visible}
+#splash .sp-sq{fill:#000;filter:drop-shadow(0 10px 24px rgba(0,0,0,.18))}
+:root[data-theme=dark] #splash .sp-sq{fill:#000;stroke:rgba(255,255,255,.22);stroke-width:6;filter:drop-shadow(0 0 28px rgba(255,255,255,.08))}
+#splash .sp-k{fill:#fefefe;clip-path:inset(0 100% 0 0);animation:spK .5s .32s cubic-bezier(.65,0,.35,1) forwards}
+#splash .sp-dot{fill:#fefefe;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:spDot .5s .72s cubic-bezier(.34,1.8,.64,1) forwards}
+#splash .sp-ring{position:absolute;inset:50%;width:0;height:0;z-index:1}
+#splash .sp-ic{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--text);box-shadow:0 0 0 .5px var(--line),0 6px 18px rgba(0,0,0,.08);opacity:0;animation:spOut .6s cubic-bezier(.34,1.45,.64,1) both,spFloat 3s ease-in-out infinite;animation-delay:calc(.85s + var(--i)*.07s),calc(1.5s + var(--i)*.25s)}
+#splash .sp-ic svg{width:22px;height:22px}
+#splash .sp-name{margin-top:6px;font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--text);opacity:0;animation:spUp .55s 1.25s ease both}
+#splash .sp-tag{margin-top:4px;font-size:14px;color:var(--muted);opacity:0;animation:spUp .55s 1.4s ease both}
+#splash.out .sp-ic{animation:spIn .4s cubic-bezier(.5,0,.75,0) both;animation-delay:calc(var(--i)*.03s)}
+#splash.out .sp-logo{animation:spBye .5s .15s ease both}
+@keyframes spLogo{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spK{to{clip-path:inset(0 0 0 0)}}
+@keyframes spDot{to{transform:scale(1)}}
+@keyframes spOut{from{transform:translate(0,0) scale(.3);opacity:0}to{transform:translate(var(--x),var(--y)) scale(1);opacity:1}}
+@keyframes spFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes spIn{from{transform:translate(var(--x),var(--y)) scale(1);opacity:1}to{transform:translate(0,0) scale(.3);opacity:0}}
+@keyframes spBye{to{transform:scale(1.12);opacity:0}}
+@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+@media (max-height:520px){#splash .sp-stage{transform:scale(.8);margin:-30px 0}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="sp-stage">
+    <div class="sp-ring" id="spRing"></div>
+    <div class="sp-logo"><svg viewBox="0 0 1054.38 1054.38">
+      <path class="sp-sq" d="M196.12 1054.38l662.15 0c107.86,0 196.12,-88.25 196.12,-196.12l0 -662.15c0,-107.86 -88.25,-196.12 -196.12,-196.12l-662.15 0c-107.86,0 -196.12,88.25 -196.12,196.12l0 662.15c0,107.86 88.25,196.12 196.12,196.12z"/>
+      <path class="sp-k" d="M310.74 746.89l107.4 0.02 0.44 -187.64 145.42 178.04c7.64,9.84 4.79,9.64 20.07,9.59 23.61,-0.08 102.07,1.25 118.46,-0.22 -0.83,-2.23 -88.46,-110.58 -103.54,-128.2l-40.63 -49.41c-7.5,-9.37 -39.39,-45.78 -42.04,-50.56 53.37,-52.3 107.34,-104.26 159.67,-157.53 9.01,-9.17 48.01,-45.19 51.99,-53.7l-123.3 -0.28c-8.35,0.1 -26.18,21.51 -33.33,29.04 -12.12,12.78 -146.42,153.2 -152.65,157.22l-0.18 -185.61 -107.5 -0.11 -0.29 439.35z"/>
+      <path class="sp-dot" d="M773.97 622.95c-79.37,11.33 -66.73,131.02 13.53,120.76 29.91,-3.82 56.08,-33.07 52.53,-67.91 -3.22,-31.61 -30.84,-57.88 -66.07,-52.85z"/>
+    </svg></div>
+  </div>
+  <div class="sp-name">Kivo</div>
+  <div class="sp-tag">Tus tareas y las de tu equipo, siempre al día.</div>
+</div>
+<script>
+/* pantalla de inicio: se ve al abrir Kivo y se va sola cuando la app está lista */
+(function(){
+  var sp=document.getElementById('splash');if(!sp)return;
+  try{var st=JSON.parse(localStorage.getItem('kivo-v1')||'null');var th=st&&st.theme||'auto';
+    var dark=th==='dark'||(th==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light'}catch(e){}
+  // solo al abrir: si Kivo se recarga (cerrar sesión, actualizar) no se repite
+  try{if(sessionStorage.getItem('kivo-splash')){sp.remove();return}sessionStorage.setItem('kivo-splash','1')}catch(e){}
+  var I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+  var ICONS=[
+    I+'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.8"/></svg>',                                   // tareas
+    I+'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',             // calendario
+    I+'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',                   // alertas
+    I+'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M16 14.2c2.4.1 4 1.7 4.5 4.3"/></svg>', // equipo
+    I+'<path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16h-6l-4.5 4v-4A2.5 2.5 0 0 1 4.5 13.5z"/></svg>', // chat
+    I+'<path d="M4 20V10M10 20V5M16 20v-7M21 20H3"/></svg>'                                                           // progreso
+  ];
+  var ring=document.getElementById('spRing'),R=112;
+  ICONS.forEach(function(svg,i){var a=(-90+i*60)*Math.PI/180;var d=document.createElement('div');d.className='sp-ic';
+    d.style.setProperty('--i',i);d.style.setProperty('--x',Math.round(Math.cos(a)*R)+'px');d.style.setProperty('--y',Math.round(Math.sin(a)*R)+'px');d.innerHTML=svg;ring.appendChild(d)});
+  var t0=Date.now(),MIN=2100,MAX=6000,gone=false;
+  function listo(){var app=document.getElementById('app'),au=document.getElementById('auth');
+    return (app&&app.style.display!=='none')||(au&&getComputedStyle(au).display!=='none')}
+  function salir(){if(gone)return;gone=true;sp.classList.add('out');setTimeout(function(){sp.classList.add('bye')},380);setTimeout(function(){sp.remove()},900)}
+  (function vigilar(){if(gone)return;var t=Date.now()-t0;if((t>=MIN&&listo())||t>=MAX)return salir();setTimeout(vigilar,120)})();
+  sp.addEventListener('click',function(){if(Date.now()-t0>800)salir()});
+})();
+</script>
 <canvas id="fx"></canvas>
 <div id="alerts"></div>
 <div id="auth"></div>
