@@ -850,6 +850,7 @@ select.fin{cursor:pointer}
 .tpl-ai small{font-size:12.5px;opacity:.75}
 .tpl-ai .ico{width:22px;height:22px}
 /* ---- apps del equipo (Cotizador Arquizo) ---- */
+#out+.arqbox{margin-top:22px}#wkOut{margin-top:22px}
 .dock{position:fixed;left:22px;top:110px;z-index:40;display:flex;flex-direction:column;gap:16px}
 .dapp{display:flex;flex-direction:column;align-items:center;gap:7px;width:84px;padding:8px 4px;border-radius:16px;font-size:11.5px;line-height:1.2;color:var(--text);font-weight:500;text-align:center}
 .dapp:hover{background:var(--fill)}
@@ -2914,7 +2915,7 @@ function renderList(){
   const late=op.filter(x=>x.date&&x.date<t).length;
   $('#sub').textContent=cap(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))+' · '+(allToday?(allToday===1?'1 pendiente hoy':allToday+' pendientes hoy'):'nada pendiente hoy ✨')+(late?' ('+late+' atrasada'+(late>1?'s':'')+')':'');
   renderBanner();try{renderSide();renderDock()}catch(e){}
-  const out=$('#out');out.innerHTML='';
+  const out=$('#out');out.innerHTML='';{const wk=$('#wkOut');if(wk)wk.innerHTML=''}
   {const sl=listOf(S.filter);const ST=tplOf(sl);$('#tabs').style.display=ST?'none':'';if(ST){renderSpace(out,sl);return}}
   const section=(title,list,cls,dropDate)=>{if(!list.length)return;out.append(h('div','sec '+(cls||''),esc(title)+' · '+list.length));const l=h('div','list');setupDrop(l,dropDate);list.sort(sortT).forEach(x=>l.append(row(x)));out.append(l)};
   const empty=(ic,msg)=>out.append(h('div','empty',`<div class="big">${iconHTML(ic)}</div>${msg}`));
@@ -2923,8 +2924,8 @@ function renderList(){
     section('Atrasadas',todayL.filter(x=>x.date<t),'late');section('Para hoy',todayL.filter(x=>x.date===t),'',t);
     if(!todayL.length)empty(doneToday?'🎉':'☀️',doneToday?'¡Terminaste todo lo de hoy!':'Nada para hoy. Escribe arriba lo que tengas que hacer.');
     section('Sin fecha',fo.filter(x=>!x.date),'','');
-    // el calendario de la semana va después de las tareas: lo primero que ves al abrir es lo que tienes que hacer
-    try{renderWeekCal(out,S.filter==='all'?null:listOf(S.filter))}catch(e){console.warn('semana',e)}
+    // orden de «Hoy»: tus tareas → las herramientas del equipo (cotizador, clientes, archivos y PDFs) → el calendario de la semana
+    try{let wk=$('#wkOut');if(!wk){wk=h('div');wk.id='wkOut'}(($('#t13box')||$('#arqbox')||out)).after(wk);wk.innerHTML='';renderWeekCal(wk,S.filter==='all'?null:listOf(S.filter))}catch(e){console.warn('semana',e)}
     const dt=doneAll.filter(x=>x.doneOn===t);
     if(dt.length){const bar=h('div','donebar');const b=h('button','',(S.showDone?'▾ ':'▸ ')+'Hechas hoy ('+dt.length+')');b.onclick=()=>{S.showDone=!S.showDone;save();renderList()};bar.append(b);out.append(bar);
       if(S.showDone){const l=h('div','list');dt.sort((a,b)=>b.doneAt-a.doneAt).forEach(x=>l.append(row(x)));out.append(l)}}
