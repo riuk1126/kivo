@@ -63,6 +63,8 @@ begin
         'id', t.id, 'texto', t.text, 'espacio_id', t.list_id, 'fecha', t.date, 'hora', nullif(t.time, ''),
         'etapa', t.stage, 'estado', t.status, 'importante', nullif(t.star, false),
         'pasos', nullif(jsonb_array_length(coalesce(t.subtasks, '[]'::jsonb)), 0),
+        'repetir', nullif(t.repeat, ''), 'contacto', t.contact,
+        'atrasada', case when t.status <> 'done' and t.date < (now() at time zone 'America/Lima')::date then true end,
         'campos', nullif(coalesce(t.fields, '{}'::jsonb), '{}'::jsonb))) x
       from public.tasks t
       where (t.list_id in (select public.kivo_api_lists(u)) or (t.list_id is null and t.owner = u))
@@ -109,11 +111,12 @@ begin
     if l is not null and l not in (select public.kivo_api_lists(u)) then raise exception 'KIVO_ACCESO: espacio % no es tuyo', l; end if;
     v := gen_random_uuid(); n := n + 1;
     insert into public.tasks (id, list_id, owner, text, date, time, star, status, progress, stage, subtasks, notes, fields,
-                              done_at, done_on, done_by, at, ord, updated_by, updated_dev)
+                              repeat, contact, done_at, done_on, done_by, at, ord, updated_by, updated_dev)
     values (v, l, u, left(coalesce(t->>'texto', ''), 300), nullif(t->>'fecha', '')::date, nullif(t->>'hora', ''),
             coalesce((t->>'importante')::boolean, false), coalesce(t->>'estado', 'todo'),
             case when t->>'estado' = 'done' then 100 else 0 end, nullif(t->>'etapa', ''),
             coalesce(t->'pasos', '[]'::jsonb), coalesce(t->>'notas', ''), coalesce(t->'campos', '{}'::jsonb),
+            coalesce(t->>'repetir', ''), case when jsonb_typeof(t->'contacto') = 'object' then t->'contacto' end,
             case when t->>'estado' = 'done' then (extract(epoch from now()) * 1000)::bigint end,
             case when t->>'estado' = 'done' then current_date end, case when t->>'estado' = 'done' then u end,
             (extract(epoch from now()) * 1000)::bigint + n, null, u, 'claude');
@@ -138,6 +141,9 @@ begin
     stage  = case when c ? 'etapa' then nullif(c->>'etapa', '') else stage end,
     star   = case when c ? 'importante' then (c->>'importante')::boolean else star end,
     notes  = case when c ? 'notas' then c->>'notas' else notes end,
+    repeat = case when c ? 'repetir' then coalesce(c->>'repetir', '') else repeat end,
+    contact = case when c ? 'contacto' then (case when jsonb_typeof(c->'contacto') = 'object' then c->'contacto' end) else contact end,
+    fields = case when c ? 'campos' then jsonb_strip_nulls(coalesce(fields, '{}'::jsonb) || coalesce(c->'campos', '{}'::jsonb)) else fields end,
     status = case when c ? 'estado' then c->>'estado' else status end,
     progress = case when c->>'estado' = 'done' then 100 when c ? 'estado' and progress = 100 then 0 else progress end,
     done_at = case when c->>'estado' = 'done' then (extract(epoch from now()) * 1000)::bigint when c ? 'estado' then null else done_at end,

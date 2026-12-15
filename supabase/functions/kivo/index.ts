@@ -8,7 +8,7 @@
 const SB_URL = Deno.env.get('SUPABASE_URL') || 'https://yaeqxcwvlsnzqcqldktu.supabase.co';
 const SB_KEY = Deno.env.get('SUPABASE_ANON_KEY') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlhZXF4Y3d2bHNuenFjcWxka3R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0NjMwMDAsImV4cCI6MjEwOTAzOTAwMH0.5CeMhdJiZzIgogDlCiAec12uyep9YRsyRKB2JbV2Vb0';
 const TZ = 'America/Lima';
-const VERSION = '1.0';
+const VERSION = '1.1';
 
 // Tipos de espacio de Kivo (iguales a la app)
 const TIPOS = {
@@ -37,7 +37,37 @@ Reglas:
 - Si algo corresponde a un espacio que ya existe, úsalo; si no, crea uno con "crear_espacio" eligiendo el tipo adecuado.
 - Reparte el trabajo en el tiempo con fechas realistas desde hoy. Fechas AAAA-MM-DD, horas HH:MM (24 h), zona horaria de Lima.
 - Si el usuario no dice algo, decide lo más razonable y luego cuéntale brevemente qué armaste.
+- No dejes tareas sueltas: si encaja en un espacio (un canal, un curso, el libro, un negocio), ponla ahí.
+- Lo que se hace siempre igual (el live de cada domingo, la meta semanal del libro, el seguimiento diario a clientes) es UNA sola tarea con "repetir"; Kivo crea la siguiente cuando el usuario marca la actual. No crees una copia por semana.
+- Lo que no se mueve y no se "marca como hecho" (su jornada de trabajo, sus clases fijas) va en el horario del espacio, no como tarea.
+- Las ideas van sin fecha y en la primera etapa del espacio (por ejemplo "Idea"); solo ponles fecha cuando el usuario decida hacerlas.
+- El nombre y el celular de una persona van en "contacto" (así sale el botón de WhatsApp), no dentro del texto.
+- "importante" solo para lo de verdad crítico: como máximo 3 por día.
+- Si algo está por confirmar, usa por_confirmar: true. Si solo es un recordatorio (no algo que hacer), usa aviso: true.
+- Las tareas con "atrasada": true en ver_kivo ya pasaron su fecha: ofrece moverlas o cerrarlas.
 - Después de crear o cambiar, dile que ya está en su Kivo (se actualiza solo).`;
+
+const REPETIR: Record<string, string> = { '': '', no: '', nunca: '', day: 'day', diario: 'day', 'cada dia': 'day', week5: 'week5', 'lunes a viernes': 'week5', laborables: 'week5', week: 'week', semanal: 'week', 'cada semana': 'week', month: 'month', mensual: 'month', 'cada mes': 'month' };
+const repetir = (v) => REPETIR[sinTilde(v ?? '')] ?? '';
+const telefono = (v) => String(v || '').replace(/[^\d+]/g, '');
+// Saca un celular escrito dentro del texto: "Visita técnica – Pollería (+51 906 857 071)"
+function sacarTelefono(txt) {
+  const m = String(txt).match(/\(?\s*(\+?\d[\d\s-]{7,16}\d)\s*\)?/);
+  if (!m || telefono(m[1]).replace('+', '').length < 9) return { texto: txt, tel: '' };
+  const texto = (txt.slice(0, m.index).trimEnd() + ' ' + txt.slice(m.index + m[0].length).trimStart()).replace(/\s*[–-]\s*$/, '').replace(/\s{2,}/g, ' ').trim();
+  return { texto: texto || txt, tel: telefono(m[1]) };
+}
+function contacto(c, tel) {
+  if (c && typeof c === 'object') { const name = String(c.nombre ?? c.name ?? '').trim(), phone = telefono(c.telefono ?? c.celular ?? c.phone ?? tel); return name || phone ? { name, phone } : null; }
+  return tel ? { name: '', phone: tel } : null;
+}
+// Marcas especiales que se guardan en "campos"
+function marcas(t, campos) {
+  const f = Object.assign({}, campos || {});
+  if (t.por_confirmar != null) f.tbc = t.por_confirmar ? true : null;
+  if (t.aviso != null) f.aviso = t.aviso ? true : null;
+  return f;
+}
 
 const DIAS = { dom: 0, domingo: 0, lun: 1, lunes: 1, mar: 2, martes: 2, mie: 3, miercoles: 3, jue: 4, jueves: 4, vie: 5, viernes: 5, sab: 6, sabado: 6 };
 const sinTilde = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -139,6 +169,10 @@ const TOOLS = [
               hora: { type: 'string', description: 'HH:MM (24 h)' },
               etapa: { type: 'string' },
               importante: { type: 'boolean' },
+              repetir: { type: 'string', enum: ['', 'day', 'week5', 'week', 'month'], description: 'day = cada día, week5 = de lunes a viernes, week = cada semana (mismo día), month = cada mes' },
+              contacto: { type: 'object', properties: { nombre: { type: 'string' }, telefono: { type: 'string' } }, description: 'Persona de la tarea (sale el botón de WhatsApp y Llamar)' },
+              por_confirmar: { type: 'boolean', description: 'Aún no es seguro (por ejemplo, una clase en feriado)' },
+              aviso: { type: 'boolean', description: 'Solo un recordatorio, no algo que hacer: se cierra solo cuando pasa su fecha' },
               pasos: { type: 'array', items: { type: 'string' } },
               notas: { type: 'string' },
               campos: { type: 'object', additionalProperties: true },
@@ -151,13 +185,18 @@ const TOOLS = [
   },
   {
     name: 'actualizar_tarea',
-    description: 'Cambia una tarea de Kivo: moverla de día u hora, cambiar el texto o la etapa, marcarla como hecha o pendiente.',
+    description: 'Cambia una tarea de Kivo: moverla de día u hora, cambiar el texto o la etapa, marcarla como hecha o pendiente, hacer que se repita, ponerle contacto, marcarla por confirmar o como aviso.',
     inputSchema: {
       type: 'object', required: ['id'],
       properties: {
         id: { type: 'string' }, texto: { type: 'string' },
         fecha: { type: 'string', description: 'AAAA-MM-DD, o "" para quitar la fecha' }, hora: { type: 'string', description: 'HH:MM o ""' },
         etapa: { type: 'string' }, hecha: { type: 'boolean' }, importante: { type: 'boolean' }, notas: { type: 'string' },
+        repetir: { type: 'string', enum: ['', 'day', 'week5', 'week', 'month'], description: 'day = cada día, week5 = de lunes a viernes, week = cada semana (mismo día), month = cada mes' },
+        contacto: { type: 'object', properties: { nombre: { type: 'string' }, telefono: { type: 'string' } }, description: 'Persona de la tarea (sale el botón de WhatsApp y Llamar)' },
+        por_confirmar: { type: 'boolean', description: 'Aún no es seguro (por ejemplo, una clase en feriado)' },
+        aviso: { type: 'boolean', description: 'Solo un recordatorio, no algo que hacer: se cierra solo cuando pasa su fecha' },
+        campos: { type: 'object', additionalProperties: true, description: 'Campos a cambiar (se suman a los que ya tiene; null borra uno)' },
       },
     },
     annotations: { title: 'Cambiar tarea' },
@@ -201,18 +240,33 @@ async function llamar(key, name, a) {
     const ctx = await rpc('kivo_api_ver', { p_key: key, p_hechas: false });
     const tipoDe = {}; const idDe = {};
     for (const e of ctx.espacios) { tipoDe[e.id] = e.tipo; idDe[sinTilde(e.nombre)] = e.id; }
+    // para no duplicar: misma tarea, mismo día y mismo espacio que una pendiente
+    const ya = new Set(ctx.tareas.map((x) => [sinTilde(x.texto), x.fecha || '', x.espacio_id || ''].join('|')));
+    const repetidas = [];
     const lista = (Array.isArray(a.tareas) ? a.tareas : []).slice(0, 100).map((t) => {
       const eid = t.espacio_id || (t.espacio ? idDe[sinTilde(t.espacio)] : '') || '';
       const { etapa, estado } = etapaYestado(tipoDe[eid], t.etapa);
+      const { texto, tel } = sacarTelefono(String(t.texto || '').trim());
+      const campos = marcas(t, t.campos && typeof t.campos === 'object' ? t.campos : {});
+      for (const k of Object.keys(campos)) if (campos[k] == null) delete campos[k];
       return {
-        texto: String(t.texto || '').trim(), espacio_id: eid, fecha: fecha(t.fecha), hora: t.hora ? hora(t.hora) : '', etapa: etapa || '', estado,
-        importante: !!t.importante, notas: t.notas || '', campos: t.campos && typeof t.campos === 'object' ? t.campos : {},
+        texto, espacio_id: eid, fecha: fecha(t.fecha), hora: t.hora ? hora(t.hora) : '', etapa: etapa || '', estado,
+        importante: !!t.importante && !campos.aviso, notas: t.notas || '', campos, repetir: repetir(t.repetir), contacto: contacto(t.contacto, tel),
         pasos: (t.pasos || []).slice(0, 20).map((p) => ({ id: uid(), text: String(p), done: false })),
       };
-    }).filter((t) => t.texto);
-    if (!lista.length) throw new Error('No hay tareas para agregar');
+    }).filter((t) => {
+      if (!t.texto) return false;
+      const k = [sinTilde(t.texto), t.fecha, t.espacio_id].join('|');
+      if (ya.has(k)) { repetidas.push(t.texto); return false; }
+      ya.add(k); return true;
+    });
+    if (!lista.length) {
+      if (repetidas.length) return `No agregué nada: ya existían en Kivo (${repetidas.join('; ')}).`;
+      throw new Error('No hay tareas para agregar');
+    }
     const r = await rpc('kivo_api_agregar_tareas', { p_key: key, p_tareas: lista });
-    return `Listo: ${r.length} tarea${r.length === 1 ? '' : 's'} agregada${r.length === 1 ? '' : 's'} a Kivo. ids: ${r.map((x) => x.id).join(', ')}`;
+    return `Listo: ${r.length} tarea${r.length === 1 ? '' : 's'} agregada${r.length === 1 ? '' : 's'} a Kivo. ids: ${r.map((x) => x.id).join(', ')}` +
+      (repetidas.length ? `. No repetí estas porque ya estaban: ${repetidas.join('; ')}.` : '');
   }
   if (name === 'actualizar_tarea') {
     const c = {};
@@ -221,6 +275,9 @@ async function llamar(key, name, a) {
     if (a.hora != null) c.hora = a.hora ? hora(a.hora) : '';
     if (a.notas != null) c.notas = String(a.notas);
     if (a.importante != null) c.importante = !!a.importante;
+    if (a.repetir != null) c.repetir = repetir(a.repetir);
+    if (a.contacto !== undefined) c.contacto = contacto(a.contacto, '');
+    if (a.campos != null || a.por_confirmar != null || a.aviso != null) c.campos = marcas(a, a.campos && typeof a.campos === 'object' ? a.campos : {});
     if (a.etapa || a.hecha != null) {
       const ctx = await rpc('kivo_api_ver', { p_key: key, p_hechas: true });
       const t = ctx.tareas.find((x) => x.id === a.id);
@@ -230,6 +287,7 @@ async function llamar(key, name, a) {
       if (a.hecha != null) {
         c.estado = a.hecha ? 'done' : 'todo';
         if (et) { if (a.hecha) c.etapa = et[et.length - 1]; else if (t && t.etapa === et[et.length - 1]) c.etapa = et[0]; }
+        else if (t && t.etapa) c.etapa = ''; // sin espacio con etapas: una etapa vieja solo confunde
       }
     }
     if (c.estado === 'done') c.hoy = hoy();
