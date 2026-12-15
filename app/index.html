@@ -1269,8 +1269,10 @@ button.cl-r:hover{background:var(--fill)}
 .wk-ad.tod{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .wk-chip{font-size:11px;text-align:left;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-chip.wk-star::before,.wk-task.wk-star b::before{content:'★ ';color:#ff9f0a}
-.wk-task{position:absolute;left:16px;right:3px;min-height:26px;border-radius:7px;padding:3px 6px;text-align:left;background:var(--card);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 2px 6px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:2;overflow:hidden;color:var(--text)}
-.wk-task small{font-size:10px;color:var(--muted);line-height:1.1}.wk-task b{font-size:11.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-task{position:absolute;left:10px;right:3px;min-height:26px;border-radius:7px;padding:4px 7px;text-align:left;background:color-mix(in srgb,var(--c) 12%,var(--card));box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 2px 6px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:2;overflow:hidden;color:var(--text)}
+.wk-task small{font-size:11px;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk-task b{font-size:12.5px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+.wk-task.wk-star{box-shadow:0 0 0 1.5px #ff9f0a,0 2px 6px rgba(0,0,0,.08)}
+.wk-wrap .tt-hours span{font-size:11.5px}
 .wk-task:hover{z-index:3;box-shadow:0 0 0 1.5px var(--c),0 4px 12px rgba(0,0,0,.14)}
 .wk-task.late{opacity:.72}
 .wk-slot{opacity:.9}
@@ -2801,9 +2803,9 @@ function renderWeekCal(out,l){
   tk=l?tk.filter(x=>x.list===l.id):tk.filter(mineOrFree);if(S.mine)tk=tk.filter(mineOrFree);
   const timed=tk.filter(x=>x.time),allday=tk.filter(x=>!x.time);
   const mins=[...slots.map(o=>toMin(o.s.s)),...timed.map(x=>toMin(x.time))],maxs=[...slots.map(o=>Math.max(toMin(o.s.e),toMin(o.s.s)+30)),...timed.map(x=>toMin(x.time)+45)];
-  // solo las horas que tienen algo (antes iba siempre de 8 am a 8 pm)
-  let mn=mins.length?Math.min(...mins)-30:9*60,mx=maxs.length?Math.max(...maxs)+30:12*60;mn=Math.max(0,Math.floor(mn/60)*60);mx=Math.min(24*60,Math.ceil(mx/60)*60);if(mx-mn<3*60)mx=Math.min(24*60,mn+3*60);
-  const PX=30,H=(mx-mn)/60*PX,nm=toMin(hmNow());
+  // el día completo (7 am a 10 pm) para ver todo el horario de un vistazo; se estira si hay algo más temprano o más tarde
+  let mn=Math.min(7*60,...mins.map(m=>m-30)),mx=Math.max(22*60,...maxs.map(m=>m+30));mn=Math.max(0,Math.floor(mn/60)*60);mx=Math.min(24*60,Math.ceil(mx/60)*60);
+  const PX=58,H=(mx-mn)/60*PX,nm=toMin(hmNow());
   const wrap=h('div','tt-wrap wk-wrap');const g=h('div','tt');g.style.gridTemplateColumns='40px repeat(7,minmax(92px,1fr))';
   const dates=[...Array(7)].map((_,i)=>plus(i,ws));
   g.append(h('div','tt-hd'));dates.forEach(ds=>{const d=pd(ds);g.append(h('div','tt-hd'+(ds===t0?' tod':''),`${DAYS[d.getDay()]} <small>${d.getDate()}</small>`))});
@@ -2815,8 +2817,8 @@ function renderWeekCal(out,l){
       const b=h('button','tt-b wk-slot',`<b>${esc(s.label)}</b><small>${esc(fmtTime(s.s))}${ll&&ll!==FIXL&&!l?' · '+esc(ll.name):''}</small>`);b.style.top=top+'px';b.style.height=ht+'px';b.style.setProperty('--c',s.color||ll.color);
       b.title=s.label+' · '+fmtTime(s.s)+' a '+fmtTime(s.e);b.onclick=e=>{e.stopPropagation();if(ll===FIXL)openFixed();else openSched(ll,s.cid)};col.append(b)});
     timed.filter(x=>x.date===ds).forEach(x=>{const ll=listOf(x.list);const top=(toMin(x.time)-mn)/60*PX;
-      const late=ds===t0&&x.time<hmNow();const b=h('button','wk-task'+(late?' late':'')+(x.star?' wk-star':''),`<small>${esc(fmtTime(x.time))}</small><b>${esc(x.text)}</b>`);
-      b.style.top=top+'px';b.style.setProperty('--c',ll?ll.color:'#8e8e93');b.title=x.text+' · '+fmtTime(x.time)+(ll?' · '+ll.name:'');b.onclick=e=>{e.stopPropagation();openDetail(x)};col.append(b)});
+      const late=ds===t0&&x.time<hmNow();const b=h('button','wk-task'+(late?' late':'')+(x.star?' wk-star':''),`<small>${esc(fmtTime(x.time))}${!l&&ll?' · '+esc(ll.name):''}</small><b>${esc(x.text)}</b>`);
+      b.style.top=top+'px';b.style.height=(PX-3)+'px';b.style.setProperty('--c',ll?ll.color:'#8e8e93');b.title=x.text+' · '+fmtTime(x.time)+(ll?' · '+ll.name:'');b.onclick=e=>{e.stopPropagation();openDetail(x)};col.append(b)});
     if(ds===t0&&nm>=mn&&nm<=mx){const ln=h('i','tt-now');ln.style.top=((nm-mn)/60*PX)+'px';col.append(ln)}
     col.title='Toca para agregar algo este día';
     col.onclick=e=>{const r=col.getBoundingClientRect();const m=mn+Math.floor((e.clientY-r.top)/PX)*60;D.date=ds;D.pickedDate=true;D.time=fromMin(Math.max(mn,Math.min(m,mx-60)));if(l)D.list=l.id;renderAdd();scrollTo({top:0,behavior:'smooth'});$('#txt').focus();toast('Escribe lo que harás '+whenTxt(ds)+' a las '+fmtTime(D.time))};
