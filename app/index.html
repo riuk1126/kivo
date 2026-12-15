@@ -1771,7 +1771,7 @@ function marcas(t, campos) {
 }
 
 const DIAS = { dom: 0, domingo: 0, lun: 1, lunes: 1, mar: 2, martes: 2, mie: 3, miercoles: 3, jue: 4, jueves: 4, vie: 5, viernes: 5, sab: 6, sabado: 6 };
-const sinTilde = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const sinTilde = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 function dias(v) {
   const a = Array.isArray(v) ? v : String(v || '').split(/[,\s]+/);
   return [...new Set(a.map((x) => (typeof x === 'number' ? x : /^\d$/.test(String(x)) ? Number(x) : DIAS[sinTilde(x)])).filter((x) => x >= 0 && x <= 6))];
